@@ -1,5 +1,6 @@
 import os
 from pathlib import Path
+from urllib.parse import urlencode
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -7,18 +8,19 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # SECURITY WARNING: keep the secret key used in production secret!
 # Use this py command to create secret 
 # python -c 'import secrets; print(secrets.token_hex())'
-SECRET_KEY = os.getenv('SECRET_KEY')
+SECRET_KEY = os.getenv('LOCAL_SECRET_KEY')
 
 # Application definition
 INSTALLED_APPS = [
+    'azureproject.apps.MongoAdminConfig',
+    'azureproject.apps.MongoAuthConfig',
+    'azureproject.apps.MongoContentTypesConfig',
     'restaurant_review.apps.RestaurantReviewConfig',
-    'django.contrib.admin',
-    'django.contrib.auth',
-    'django.contrib.contenttypes',
     'django.contrib.sessions',
     'django.contrib.messages',
     'whitenoise.runserver_nostatic',
     'django.contrib.staticfiles',
+    'django_mongodb_backend'
 ]
 
 MIDDLEWARE = [                                                                   
@@ -31,6 +33,36 @@ MIDDLEWARE = [
     'django.contrib.messages.middleware.MessageMiddleware',                      
     'django.middleware.clickjacking.XFrameOptionsMiddleware',                    
 ]
+
+print('In settings file')
+# mongo_url = 'mongodb://{}:{}@{}:{}/?'.format(
+#     os.getenv('MONGO_LOCAL_USERNAME'), 
+#     os.getenv('MONGO_LOCAL_PASSWORD'), 
+#     os.getenv('MONGO_LOCAL_HOST'), 
+#     os.getenv('MONGO_LOCAL_PORT')
+# )
+
+# mongo_params = {
+#     'directConnection': True,
+#     'tls': True,
+#     'tlsCAFile': os.getenv('MONGO_TLS_CA_FILE'),
+#     'tlsCertificateKeyFile': os.getenv('MONGO_TLS_SERVER_CERT'),
+#     'tlsAllowInvalidCertificates': True
+# }
+
+# mongo_url = mongo_url + urlencode(mongo_params)
+
+# DATABASES = {
+#     "default": {
+#         "ENGINE": "django_mongodb_backend",
+#         "HOST": mongo_url,
+#         "NAME": os.getenv('MONGO_DB_NAME'),
+#     },
+# }
+
+# # Database routers
+# # https://docs.djangoproject.com/en/dev/ref/settings/#database-routers
+# DATABASE_ROUTERS = ["django_mongodb_backend.routers.MongoRouter"]
 
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/4.0/howto/static-files/
@@ -92,4 +124,10 @@ USE_TZ = True
 # Default primary key field type
 # https://docs.djangoproject.com/en/4.0/ref/settings/#default-auto-field
 
-DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+DEFAULT_AUTO_FIELD = 'django_mongodb_backend.fields.ObjectIdAutoField'
+
+MIGRATION_MODULES = {
+    'admin': 'mongo_migrations.admin',
+    'auth': 'mongo_migrations.auth',
+    'contenttypes': 'mongo_migrations.contenttypes',
+}
